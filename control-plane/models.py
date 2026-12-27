@@ -142,4 +142,5 @@ class CaptureSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     stopped_at: Mapped[datetime|None] = mapped_column(DateTime, index=True,nullable=True)
     failure_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    stop_reason: Mapped[str | None] = mapped_column(String(500), nullable=True)
 

@@ -10,7 +10,7 @@ exporters:
   debug:
     verbosity: detailed
   otlphttp/normalizer:
-    endpoint: http://normalizer:8000
+    endpoint: http://0.0.0.0:8000
     encoding: json
 
 service:

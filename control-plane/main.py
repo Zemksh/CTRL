@@ -7,11 +7,9 @@ from .schemas import (
     AgentUpdate,
     CaptureSessionCreate,
     CaptureSessionResponse,
-    TelemetryBatchIn,
-    TelemetryIngestResponse,
-    CaptureConsentIn
+    CaptureConsentIn,
+    CaptureSessionStopIn
 )
-from .services.telemetry import ingest_telemetry
 from .normalizer import normalize_and_ingest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -209,6 +207,29 @@ def start_session(session_id: UUID):
         db.refresh(session)
         return session
 
+@app.post("/telemetry/capture-sessions/{session_id}/stop",response_model=CaptureSessionResponse)
+def stop_session(session_id:UUID,data:CaptureSessionStopIn):
+    now = utc_now_naive()
+    with SessionLocal() as db:
+        session = db.scalar(select(CaptureSession).where(CaptureSession.session_id == session_id))
+        if not session:
+            raise HTTPException(status.HTTP_404_NOT_FOUND,detail="Session not found")
+        if session.expires_at <= now:
+            session.status = "expired"
+            session.stopped_at = now
+            db.commit()
+            raise HTTPException(
+            status_code=410,
+            detail="Capture session has already expired",
+        )
+        if session.status == 'pending' or session.status == 'active':
+            session.status = 'stopped'
+            session.stopped_at = now
+            session.stop_reason = data.reason
+        db.commit()
+        db.refresh(session)
+        return session
+
 @app.post("/v1/logs")
 async def receive_otlp_logs(request: Request):
     payload = await request.json()
@@ -228,9 +249,3 @@ async def receive_otlp_metrics(request: Request):
     payload = await request.json()
     with SessionLocal() as db:
         return normalize_and_ingest(db, "metric", payload)
-
-
-@app.post("/telemetry/ingest", response_model=TelemetryIngestResponse)
-def ingest(data: TelemetryBatchIn):
-    with SessionLocal() as db:
-        return ingest_telemetry(db, data)

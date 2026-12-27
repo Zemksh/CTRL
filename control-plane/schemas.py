@@ -51,7 +51,7 @@ class CaptureSessionResponse(BaseModel):
     expires_at: datetime
     stopped_at: datetime | None = None
     failure_reason: str | None = None
-
+    stop_reason: str | None = None
     model_config = ConfigDict(from_attributes=True)
 
 
