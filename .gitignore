@@ -1,1 +1,27 @@
-.venv
+# Local Python environment and secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage and build outputs
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local SQLite databases and SQLite runtime files
+ctrlplane.db*
+*.db-journal
+*.db-wal
+*.db-shm
